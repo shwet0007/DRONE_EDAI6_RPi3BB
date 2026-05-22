@@ -3,6 +3,7 @@ import time
 import threading
 import numpy as np
 
+
 class StreamHandler:
     def __init__(self, stream_url):
         self.stream_url = stream_url
@@ -12,7 +13,7 @@ class StreamHandler:
         self.latest_frame = None
         self.running = True
         self.frame_counter = 0
-        
+
         # Start connection thread
         self.thread = threading.Thread(target=self._update_stream, daemon=True)
         self.thread.start()
@@ -24,10 +25,10 @@ class StreamHandler:
                 print(f"Connecting to ESP32-CAM Stream FFMPEG: {self.stream_url} ...")
                 self.cap = cv2.VideoCapture(self.stream_url, cv2.CAP_FFMPEG)
                 self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-                
+
                 # Connection warmup
                 time.sleep(2)
-                
+
                 if self.cap.isOpened():
                     self.connected = True
                     failed_frames = 0
@@ -40,23 +41,26 @@ class StreamHandler:
 
             try:
                 success, frame = self.cap.read()
-                
+
                 if not success or frame is None or frame.size == 0:
                     failed_frames += 1
                     if failed_frames > 30:
-                        print(f"Failed {failed_frames} consecutive frames. Reconnecting...")
+                        print(
+                            f"Failed {failed_frames} consecutive frames. "
+                            "Reconnecting..."
+                        )
                         self.connected = False
                         if self.cap:
                             self.cap.release()
                     continue
-                
+
                 failed_frames = 0
                 self.frame_counter += 1
-                
+
                 frame = cv2.resize(frame, (320, 240))
                 with self.lock:
                     self.latest_frame = frame
-                    
+
             except Exception as e:
                 print(f"Error reading frame: {e}")
                 failed_frames += 1
@@ -73,7 +77,7 @@ class StreamHandler:
 
     def is_connected(self):
         return self.connected
-        
+
     def stop(self):
         self.running = False
         if self.cap:

@@ -50,62 +50,61 @@ VIDEO_SOURCE = "http://10.144.36.89:81/stream"
 
 ## Raspberry Pi 3B Setup
 
-This optimized version is configured for Raspberry Pi 3B with 1GB RAM and ESP32-CAM live stream.
+This project is optimized for Raspberry Pi 3B with 1GB RAM for person-only detection.
 
-### Recommended Raspberry Pi settings
+### Important
 
-- ESP32-CAM resolution: QVGA / 320x240
-- YOLO image size: 320
-- Detection class: person only, COCO class `0`
-- Frame skipping: process every 5th frame
-- Browser stream: around 10 FPS
-- JPEG quality: around 60
-- Use Raspberry Pi OS 64-bit if possible
+Use Raspberry Pi OS 64-bit. YOLOv8/Ultralytics is not recommended on 32-bit Raspberry Pi OS.
 
 ### Install system dependencies
 
 ```bash
 sudo apt update
-sudo apt install -y python3-full python3-venv python3-pip python3-opencv libopenblas-dev libatlas-base-dev
+sudo apt install -y python3-full python3-venv python3-pip python3-opencv git unzip libopenblas-dev libatlas-base-dev dphys-swapfile
+```
+
+### Increase swap
+
+```bash
+sudo sed -i 's/^CONF_SWAPSIZE=.*/CONF_SWAPSIZE=2048/' /etc/dphys-swapfile
+sudo systemctl restart dphys-swapfile
+free -h
 ```
 
 ### Create virtual environment
 
 ```bash
-cd ~/DRONE_EDAI6-main
+cd ~/DRONE_EDAI6_RPi3B
 python3 -m venv --system-site-packages venv
 source venv/bin/activate
 ```
 
-### Install Python dependencies
+### Install Python packages
 
 ```bash
-pip install --upgrade pip setuptools wheel
+python -m pip install --upgrade pip setuptools wheel
 pip install -r requirements.txt
 ```
 
-### Run the project
+### Run project
 
 ```bash
 python app.py
 ```
 
-Open the dashboard:
+Open dashboard:
 
 ```text
 http://localhost:5000
 ```
 
-From another device on the same Wi-Fi:
+### Recommended ESP32-CAM settings
 
-```text
-http://RASPBERRY_PI_IP:5000
-```
-
-### Important
-
-For Raspberry Pi, do not install `opencv-python` using pip. OpenCV should be installed using:
-
-```bash
-sudo apt install python3-opencv
-```
+Resolution: QVGA / 320x240
+Quality: 12 to 15
+YOLO model: yolov8n.pt
+YOLO image size: 320
+Detection class: person only
+Process every 5th frame
+Browser stream: around 10 FPS
+JPEG quality: 60

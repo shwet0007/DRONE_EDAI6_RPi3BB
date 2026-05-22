@@ -71,7 +71,7 @@ def generate_frames():
                 yield (b'--frame\r\n'
                        b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
             
-            # Stream at ~30 fps to the browser
+            # Stream at ~10 fps to the browser
             time.sleep(1/10.0)
         except Exception as e:
             print(f"Generator error: {e}")
@@ -109,4 +109,3 @@ def stats():
 if __name__ == '__main__':
     init_directories()
     app.run(host='0.0.0.0', port=5000, debug=False)
-

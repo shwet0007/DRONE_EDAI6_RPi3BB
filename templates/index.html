@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Surveillance Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(20, 25, 40, 0.6);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #8b949e;
+            --accent-glow: #00f0ff;
+            --accent-glow-secondary: #00ff80;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #12182b 0%, var(--bg-color) 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ffffff, var(--accent-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(0, 255, 128, 0.1);
+            border: 1px solid rgba(0, 255, 128, 0.3);
+            color: #00ff80;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #00ff80;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #00ff80;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.3); opacity: 1; }
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .video-container {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .video-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .settings-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .settings-panel h3 {
+            margin: 0 0 1rem 0;
+            font-size: 1rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type=range] {
+            flex-grow: 1;
+            accent-color: var(--accent-glow);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 5px 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .logs-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 600px;
+            overflow: hidden;
+        }
+
+        .logs-panel h3 {
+            margin: 0 0 1rem 0;
+            font-size: 1rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .log-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .log-item {
+            font-family: monospace;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--text-muted);
+        }
+
+        .log-item.detected {
+            border-left-color: var(--accent-glow-secondary);
+            color: var(--text-main);
+        }
+
+        .log-item.ignored {
+            border-left-color: #ff0055;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ESP32-CAM AI Surveillance</h1>
+        <div class="status-badge" id="stream-status">
+            <div class="status-dot"></div>
+            <span>Connected</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="left-col">
+            <div class="video-container">
+                <img src="/video_feed" alt="Live Feed" id="videoFeed">
+            </div>
+
+            <div class="settings-panel">
+                <h3>Detection Controls</h3>
+                <div class="slider-container">
+                    <label style="font-weight: 600; font-size: 0.9rem;">Confidence Threshold:</label>
+                    <input type="range" id="confSlider" min="0.10" max="0.95" step="0.05" value="0.60">
+                    <span id="confValue" style="font-weight: 700; width: 40px;">0.60</span>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Frames Per Second</h3>
+                    <p class="stat-value" id="fps-val">--</p>
+                </div>
+                <div class="stat-card" style="border-bottom: 2px solid var(--accent-glow);">
+                    <h3>Active Detects</h3>
+                    <p class="stat-value" id="active-val">--</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Detected</h3>
+                    <p class="stat-value" id="total-val">--</p>
+                </div>
+                <div class="stat-card" style="border-bottom: 2px solid #ff0055;">
+                    <h3>Ignored Objects</h3>
+                    <p class="stat-value" id="ignored-val">--</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="logs-panel">
+                <h3>Live Diagnostics</h3>
+                <ul class="log-list" id="log-list">
+                    <!-- Logs populated by JS -->
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const slider = document.getElementById('confSlider');
+        const confValue = document.getElementById('confValue');
+
+        slider.addEventListener('input', async function() {
+            const val = parseFloat(this.value).toFixed(2);
+            confValue.innerText = val;
+            
+            try {
+                await fetch('/update_threshold', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ threshold: val })
+                });
+            } catch (e) {}
+        });
+
+        async function fetchStats() {
+            try {
+                const response = await fetch('/stats');
+                const data = await response.json();
+                
+                document.getElementById('fps-val').innerText = data.fps || 0;
+                document.getElementById('active-val').innerText = data.active_tracks || 0;
+                document.getElementById('total-val').innerText = data.total_detections || 0;
+                document.getElementById('ignored-val').innerText = data.ignored_count || 0;
+                
+                const statusBadge = document.getElementById('stream-status');
+                if (data.connected) {
+                    statusBadge.style.color = '#00ff80';
+                    statusBadge.style.borderColor = 'rgba(0, 255, 128, 0.3)';
+                    statusBadge.style.background = 'rgba(0, 255, 128, 0.1)';
+                    statusBadge.querySelector('span').innerText = 'Connected';
+                    statusBadge.querySelector('.status-dot').style.backgroundColor = '#00ff80';
+                } else {
+                    statusBadge.style.color = '#ff0055';
+                    statusBadge.style.borderColor = 'rgba(255, 0, 85, 0.3)';
+                    statusBadge.style.background = 'rgba(255, 0, 85, 0.1)';
+                    statusBadge.querySelector('span').innerText = 'Offline';
+                    statusBadge.querySelector('.status-dot').style.backgroundColor = '#ff0055';
+                }
+                
+                const logList = document.getElementById('log-list');
+                logList.innerHTML = '';
+                if (data.ui_logs) {
+                    data.ui_logs.forEach(log => {
+                        const li = document.createElement('li');
+                        li.className = 'log-item';
+                        if (log.includes('DETECTED')) {
+                            li.classList.add('detected');
+                        } else if (log.includes('IGNORED')) {
+                            li.classList.add('ignored');
+                        }
+                        li.innerText = log;
+                        logList.appendChild(li);
+                    });
+                }
+            } catch (error) {}
+        }
+
+        setInterval(fetchStats, 1000);
+        
+        window.onload = function() {
+            var img = document.getElementById('videoFeed');
+            img.src = "/video_feed?t=" + new Date().getTime();
+        };
+    </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+export_env/
 logs/
 snapshots/
 detections/
